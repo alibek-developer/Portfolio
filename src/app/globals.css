@@ -118,3 +118,10 @@ div.tied-title { font-size: clamp(2.2rem, 11vw, 4.5rem); }
   .chapter { height: var(--stage); }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
+
+/* Temporary design chooser: in the header on large screens, at the bottom on phones. */
+.design-switch { display: flex; gap: 2px; padding: 3px; border-radius: 6px; background: #1a1a1ccc; box-shadow: 0 0 0 1px #ffffff2e; font-size: 1rem; line-height: 1; color: #fff; }
+.design-switch a { padding: 0.65rem 0.9rem; border-radius: 4px; white-space: nowrap; }
+.design-switch a:hover { background: #ffffff24; }
+.design-switch a[aria-current] { background: #fff; color: #000; }
+@media (max-width: 1023px) { .design-switch { position: fixed; z-index: 60; left: 50%; bottom: 0.9rem; translate: -50% 0; background: #1a1a1c; } }

@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/", destination: "/en" },
       { source: "/work/:slug", destination: "/en/work/:slug" },
+      { source: "/kalit", destination: "/en/kalit" },
     ];
   },
 };

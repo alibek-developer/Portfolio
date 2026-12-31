@@ -1,5 +1,6 @@
 import { localePath, type Lang } from "@/lib/i18n";
 import type { Dictionary } from "@/data/translations";
+import { DesignSwitch } from "./DesignSwitch";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 /** `path` is language-neutral: "/" on the home page, "/work/slug" on case studies. */
@@ -13,6 +14,7 @@ export function Navbar({ lang, dict, path }: { lang: Lang; dict: Dictionary; pat
       </a>
       <div className="container-x flex h-16 items-center justify-between text-base">
         <a href={path === "/" ? "#main" : localePath(lang, "/")} className="py-3 font-display text-xl leading-none">Alibek</a>
+        <DesignSwitch lang={lang} current="naqsh" />
         <nav aria-label={dict.a11y.mainNav} className="flex items-center gap-5 sm:gap-9">
           <a href={href("work")} className={link}>{dict.nav.work}</a>
           <a href={href("about")} className={`${link} hidden sm:block`}>{dict.nav.about}</a>
