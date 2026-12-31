@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getDictionary } from "@/lib/i18n";
 import { getProject, getPublishedProjects, projects } from "@/data/projects";
+import { brand } from "@/data/brands";
 import { en, uz } from "@/data/translations";
 
 function keys(value: unknown, prefix = ""): string[] {
@@ -25,19 +26,29 @@ describe("dictionaries", () => {
   });
 });
 
+describe("brands", () => {
+  it("every tool in the story has a logo and a colour; unknown names have none", () => {
+    for (const n of en.story.tools) {
+      expect(brand(n)?.path, n).toMatch(/^[Mm]/);
+      expect(brand(n)?.color).toMatch(/^#[0-9A-F]{6}$/);
+    }
+    expect(brand("Zustand")).toBeUndefined();
+  });
+});
+
 describe("projects", () => {
-  it("publishes only hdp-academy", () => {
-    expect(getPublishedProjects().map((p) => p.slug)).toEqual(["hdp-academy"]);
+  it("publishes the four real projects, HDP first", () => {
+    expect(getPublishedProjects().map((p) => p.slug)).toEqual(["hdp-academy", "al-khwarizmi", "exportyor-ai", "readscribe"]);
   });
   it("draft slugs resolve to undefined", () => {
     expect(getProject("project-two")).toBeUndefined();
     expect(getProject("project-three")).toBeUndefined();
     expect(getProject("nope")).toBeUndefined();
   });
-  it("hides the broken HDP live link", () => {
+  it("hides the broken live link and the compromised repo link", () => {
     const hdp = getProject("hdp-academy")!;
     expect(hdp.showLive).toBe(false);
-    expect(hdp.github).toBe("https://github.com/alibek-developer/HDP-App");
+    expect(hdp.showGithub).toBe(false);
   });
   it("published projects have complete required fields in both languages", () => {
     for (const p of getPublishedProjects()) {
@@ -45,6 +56,7 @@ describe("projects", () => {
         expect(p.category[l].trim()).not.toBe("");
         expect(p.description[l].trim()).not.toBe("");
       }
+      expect(p.color).toMatch(/^#[0-9A-F]{6}$/);
       expect(p.technologies.length).toBeGreaterThan(0);
     }
   });

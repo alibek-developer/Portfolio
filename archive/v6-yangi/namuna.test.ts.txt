@@ -1,0 +1,16 @@
+import { describe, expect, it } from "vitest";
+import { NAME_MAX, cleanName, mailLink, namuna } from "@/data/namuna";
+
+describe("namuna", () => {
+  it("tidies what the visitor types", () => {
+    expect(cleanName("  Nur   Dental ")).toBe("Nur Dental");
+    expect(cleanName("   ")).toBe("");
+    expect(cleanName("a".repeat(90))).toHaveLength(NAME_MAX);
+  });
+  it("carries the name into the email safely", () => {
+    const url = new URL(mailLink("a@b.uz", "Ali & Co?", namuna.uz.cta));
+    expect(url.searchParams.get("subject")).toBe("Sayt haqida: Ali & Co?");
+    expect(url.searchParams.get("body")).toContain("Ali & Co?");
+    expect(mailLink("a@b.uz", "", namuna.en.cta)).not.toContain("undefined");
+  });
+});

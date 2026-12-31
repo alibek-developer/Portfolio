@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>2. To'g'ri burchak</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap"><link rel="stylesheet" href="lab.css"><link rel="icon" href="/icon.svg">
+<style>
+body{font-family:"Instrument Sans",sans-serif;color:var(--ink,#fff);background:#000}
+#story{height:1150vh}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.cap{position:absolute;inset:auto 0 0;padding:0 5vw 84px;display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:end;opacity:0;pointer-events:none}
+.cap.on{pointer-events:auto}
+.cap h1,.cap h2{font-size:clamp(2.4rem,5.4vw,5.5rem);font-weight:600;line-height:.98;letter-spacing:-.035em}
+.cap p{font-size:clamp(1.15rem,1.7vw,1.6rem);line-height:1.4;max-width:24em}
+.cap a{font-weight:600;text-underline-offset:.2em}
+@media(max-width:767px){.cap{grid-template-columns:1fr;gap:14px;padding:0 20px 84px}}
+</style></head><body><main id="story"><div class="pin"><canvas id="c" aria-hidden="true"></canvas>
+<section class="cap"><h1>Dasturiy ta'minot muhandisi</h1><p>O'zbekistondanman. Veb va mobil mahsulotlar yarataman.</p></section>
+<section class="cap"><h2>Tushunish</h2><p>Muammo avval tartibsiz ko'rinadi. Men unga qaysi tomondan qarash kerakligini izlayman.</p></section>
+<section class="cap"><h2>Loyihalash</h2><p>To'g'ri burchak topilsa, tuzilishi ko'rinadi. Lekin hozircha faqat bir tomondan.</p></section>
+<section class="cap"><h2>Qurish</h2><p>Endi har bir bo'lak chindan o'z joyiga o'tadi.</p></section>
+<section class="cap"><h2>Tekshirish</h2><p>Tayyor ish har tomondan qaraganda ham butun turishi kerak.</p></section>
+<section class="cap"><h2>HDP Academy</h2><p>Matematikani bosqichma-bosqich o'rgatadigan mobil ilova, 2026. <a href="/uz/work/hdp-academy">Loyiha haqida o'qish</a></p></section>
+<section class="cap"><h2>Keyingi loyiha</h2><p>Muhokama qiladigan loyihangiz bo'lsa, menga yozing.<br><a href="mailto:a1ibekdew0@gmail.com">a1ibekdew0@gmail.com</a></p></section>
+</div></main>
+<script type="module">
+import { clamp, between, mix, hex, mixC, css, key, still, scroller, canvas } from "./lab.js";
+let sd = 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+const N = innerWidth < 768 ? 200 : 280, R = 14, V = 6;
+const rect = (x, y, w, h, c) => ({ p: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], c });
+const ring = (cx, cy, r0, r1, a0, a1, n) => Array.from({ length: n }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n, b = a0 + ((a1 - a0) * (i + 1)) / n, q = (r, k) => [cx + r * Math.cos(k), cy + r * Math.sin(k)]; return { p: [q(r0, a), q(r1, a), q(r1, b), q(r0, b)] }; });
+const poly = (...p) => ({ p });
+const H = Math.PI / 2;
+const letters = [
+  [3.8, [poly([0, 0], [1.08, 0], [2.42, 4], [1.38, 4]), poly([3.8, 0], [2.72, 0], [1.38, 4], [2.42, 4]), poly([0.95, 0.8], [2.85, 0.8], [2.58, 1.6], [1.22, 1.6])]],
+  [2.6, [rect(0, 0, 1, 4), rect(1, 0, 1.6, 0.85)]],
+  [1, [rect(0, 0, 1, 4)]],
+  [3.05, [rect(0, 0, 1, 4), rect(1, 3.2, 0.9, 0.8), rect(1, 1.65, 0.9, 0.75), rect(1, 0, 0.9, 0.8), ...ring(1.9, 2.97, 0.23, 1.03, -H, H, 6), ...ring(1.9, 1.1, 0.3, 1.13, -H, H, 6)]],
+  [2.7, [rect(0, 0, 1, 4), rect(1, 0, 1.7, 0.85), rect(1, 1.6, 1.45, 0.8), rect(1, 3.15, 1.7, 0.85)]],
+  [3.6, [rect(0, 0, 1, 4), poly([1, 1.25], [1, 2.6], [2.3, 4], [3.5, 4]), poly([1.4, 1.75], [2.15, 2.6], [3.6, 0], [2.4, 0])]],
+];
+const area = (p) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
+function cut(p) { // one straight cut through a convex polygon
+  const c = p.reduce((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length], [0, 0]); let far = p[0], near = p[0];
+  for (const q of p) { if (Math.hypot(q[0] - c[0], q[1] - c[1]) > Math.hypot(far[0] - c[0], far[1] - c[1])) far = q; }
+  const a = Math.atan2(far[1] - c[1], far[0] - c[0]) + (rnd() - 0.5) * 0.9, n = [Math.cos(a), Math.sin(a)], d = c[0] * n[0] + c[1] * n[1], A = [], B = [];
+  p.forEach((q, i) => { const r = p[(i + 1) % p.length], u = q[0] * n[0] + q[1] * n[1] - d, v = r[0] * n[0] + r[1] * n[1] - d; (u >= 0 ? A : B).push(q); if (u * v < 0) { const k = u / (u - v), m = [mix(q[0], r[0], k), mix(q[1], r[1], k)]; A.push(m); B.push(m); } });
+  return [A, B];
+}
+function shatter(parts) {
+  const out = parts.map((x) => ({ ...x, a: area(x.p) }));
+  while (out.length < N) { let b = 0; out.forEach((x, i) => { if (x.a > out[b].a && x.p.length < V) b = i; }); const [x] = out.splice(b, 1); for (const p of cut(x.p)) out.push({ p, c: x.c, a: area(p) }); }
+  for (const x of out) { // same winding and exactly V corners, so any shard can become any other
+    if (x.p.reduce((s, a, i) => { const b = x.p[(i + 1) % x.p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) < 0) x.p.reverse();
+    while (x.p.length < V) { let b = 0, l = -1; x.p.forEach((q, i) => { const r = x.p[(i + 1) % x.p.length], d = Math.hypot(q[0] - r[0], q[1] - r[1]); if (d > l) { l = d; b = i; } }); const q = x.p[b], r = x.p[(b + 1) % x.p.length]; x.p.splice(b + 1, 0, [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2]); }
+  }
+  return out.sort(() => rnd() - 0.5);
+}
+const center = (parts, k) => { const xs = parts.flatMap((q) => q.p.map((v) => v[0])), ys = parts.flatMap((q) => q.p.map((v) => v[1])), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2; return parts.map((q) => ({ ...q, p: q.p.map(([x, y]) => [(x - cx) * k, (y - cy) * k]) })); };
+let ox = 0; const name = letters.flatMap(([w, ps]) => { const o = ox; ox += w + 0.42; return ps.map((q) => ({ p: q.p.map(([x, y]) => [x + o, y]) })); });
+const ink = "#17181c", g1 = "#c9ccd3", g2 = "#e3e5ea", red = "#ff4a1c";
+const page = [rect(0, 5.2, 1.5, .35, ink), rect(5.6, 5.2, .8, .35, g1), rect(6.6, 5.2, .8, .35, g1), rect(7.6, 5.2, 1.4, .35, red), rect(0, 3.95, 4.3, .8, ink), rect(0, 2.95, 3.5, .8, ink), rect(0, 2.4, 3.9, .22, g1), rect(0, 2.05, 3.2, .22, g1), rect(4.8, 2.05, 4.2, 2.7, "#2f5bff"), rect(0, 0, 2.85, 1.65, g2), rect(3.08, 0, 2.85, 1.65, "#ffc531"), rect(6.15, 0, 2.85, 1.65, g2)];
+const phone = [rect(0, 5.5, 2.9, .5, "#0e1a12"), rect(0, 3.75, 2.9, 1.65, "#9be04b"), rect(0, 3.35, 2.2, .25, "#0e1a12"), rect(0, 2.55, 2.9, .6, g2), rect(0, 1.85, 2.9, .6, "#e8a33d"), rect(0, 1.15, 2.9, .6, g2), rect(0, 0, 2.9, .9, "#0e1a12")];
+const at = [...ring(0, 0, 1.95, 2.5, -0.29, 5.25, 26).map((q) => ({ ...q, c: ink })), ...ring(0, 0, .55, 1.12, 0, Math.PI * 2, 14).map((q) => ({ ...q, c: red })), { ...rect(1.0, -.95, .5, 2.05), c: ink }, ...ring(1.75, -.7, .25, .75, Math.PI, Math.PI * 2, 6).map((q) => ({ ...q, c: ink }))];
+const basis = (y, p) => ({ c: [R * Math.sin(y) * Math.cos(p), R * Math.sin(p), R * Math.cos(y) * Math.cos(p)], r: [Math.cos(y), 0, -Math.sin(y)], u: [-Math.sin(y) * Math.sin(p), Math.cos(p), -Math.cos(y) * Math.sin(p)], f: [-Math.sin(y) * Math.cos(p), -Math.sin(p), -Math.cos(y) * Math.cos(p)] });
+const Y2 = 1.55, Y3 = Y2 + Math.PI * 2, Y4 = Y3 + 1.3;
+/** Shards on rays from one viewpoint: seen from there they form the drawing exactly. flat = a real solid. */
+const place = (parts, k, yaw, pitch, flat) => { const b = basis(yaw, pitch); return shatter(center(parts, k)).map((q) => { const s = flat ? 1 : 0.56 + rnd() * 0.95, th = flat ? 0.03 : 0.035; const at3 = ([x, y], m) => b.c.map((c, i) => c + (b.r[i] * x + b.u[i] * y - c) * m); return { a: q.p.map((v) => at3(v, s)), b: q.p.map((v) => at3(v, s + th)), flatA: q.p.map((v) => at3(v, 1)), flatB: q.p.map((v) => at3(v, 1.025)), c: q.c && hex(q.c) }; }); };
+const F = [place(name, 0.5, 0, 0), place(page, 0.92, Y2, 0.12), place(phone, 0.98, Y3, 0.05, true), place(at, 0.95, Y4, 0.1)];
+const delay = Array.from({ length: N }, rnd);
+const yaw = [[0, -1.25], [.55, 0], [.95, 0], [1.5, .75], [1.75, .4], [2.05, 1.05], [2.5, Y2], [3.05, Y2], [3.6, Y2 + .35], [4.05, Y2 + .35], [4.85, Y3 + .4], [5.4, Y3 - .35], [5.8, Y3 - .5], [6.6, Y4], [7, Y4]];
+const pitch = [[0, .42], [.55, 0], [.95, 0], [1.5, .5], [2.05, -.2], [2.5, .12], [3.05, .12], [3.6, .3], [4.4, .42], [5.2, .16], [5.8, .2], [6.6, .1], [7, .1]];
+const bg = [[0, hex("#000000")], [1, hex("#000000")], [1.8, hex("#17191d")], [2.5, hex("#2c3038")], [3.05, hex("#3a3f49")], [3.45, hex("#dfe2e6")], [4.4, hex("#f6f7f8")], [7, hex("#ffffff")]];
+const S = canvas(document.getElementById("c"), null, 1.5), caps = [...document.querySelectorAll(".cap")];
+const ptr = { x: 0, y: 0, tx: 0, ty: 0, spin: 0, v: 0, down: null };
+addEventListener("pointermove", (e) => { ptr.tx = e.clientX / innerWidth - .5; ptr.ty = e.clientY / innerHeight - .5; if (ptr.down !== null) { ptr.spin += (e.clientX - ptr.down) * .008; ptr.down = e.clientX; } });
+S.ctx.canvas.addEventListener("pointerdown", (e) => (ptr.down = e.clientX)); addEventListener("pointerup", () => (ptr.down = null)); addEventListener("pointercancel", () => (ptr.down = null));
+const L = [0.35, 0.8, 0.5];
+scroller(document.getElementById("story"), 7, (t, now, dt) => {
+  const { ctx, w, h, dpr } = S, small = w < 768;
+  ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 4)); ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 4));
+  if (ptr.down === null) ptr.spin *= Math.exp(-dt * 1.6);
+  const solid = between(t, 3.05, 3.6), onAxis = Math.max(between(t, .4, .55) * (1 - between(t, .95, 1.08)), between(t, 2.38, 2.5) * (1 - solid) , between(t, 6.48, 6.6));
+  const loose = still ? 0 : 1 - .8 * onAxis;
+  const B = basis(key(yaw, t) + ptr.x * .3 * loose + ptr.spin, key(pitch, t) + ptr.y * .16 * loose + (still ? 0 : Math.sin(now * .5) * .012 * (1 - onAxis)));
+  const back = key(bg, t, mixC), dark = back[0] < 110; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = css(back); ctx.fillRect(0, 0, w, h);
+  document.body.style.setProperty("--ink", dark ? "#fff" : "#111216");
+  const zoom = Math.min(w * (small ? .9 : .74) / 9.6, h * .56 / 5.4) * (small && t < 1.6 ? 1 : key([[0, 1.12], [1.6, 1], [7, 1]], t)), cx = w / 2, cy = h * (small ? .36 : .4);
+  const proj = (p) => { const x = p[0] - B.c[0], y = p[1] - B.c[1], z = p[2] - B.c[2], d = Math.max(.8, x * B.f[0] + y * B.f[1] + z * B.f[2]), k = (zoom * R) / d; return [cx + (x * B.r[0] + z * B.r[2]) * k, cy - (x * B.u[0] + y * B.u[1] + z * B.u[2]) * k, d]; };
+  const base = mixC(hex("#ffffff"), hex("#1b1d22"), between(t, 3.1, 3.4)), show = [];
+  for (let i = 0; i < N; i++) {
+    const m1 = between(t, 1.15 + delay[i] * .5, 1.7 + delay[i] * .5), m2 = between(t, 4.75 + delay[i] * .2, 5.05 + delay[i] * .2), m3 = between(t, 5.75 + delay[i] * .25, 6.15 + delay[i] * .25);
+    const settle = between(t, 3.05 + delay[i] * .25, 3.35 + delay[i] * .25), P = F[1][i];
+    const from = (v, x, k) => (k <= 0 ? v : k >= 1 ? x : [v[0] + (x[0] - v[0]) * k, v[1] + (x[1] - v[1]) * k, v[2] + (x[2] - v[2]) * k]);
+    const get = (sf, j) => { const n = F[0][i][sf][j], q = P[sf][j], fl = P[sf === "a" ? "flatA" : "flatB"][j], ph = F[2][i][sf][j], e = F[3][i][sf][j]; return from(from(from(n, from(q, fl, settle), m1), ph, m2), e, m3); };
+    const a = [], b = []; for (let j = 0; j < V; j++) { a.push(get("a", j)); b.push(get("b", j)); }
+    let col = mixC(base, P.c, between(t, 3.15 + delay[i] * .3, 3.45 + delay[i] * .3)); col = mixC(col, F[2][i].c, m2); col = mixC(col, F[3][i].c, m3);
+    const pa = a.map(proj), pb = b.map(proj); show.push({ a, pa, pb, col, z: pa.reduce((s, p) => s + p[2], 0) });
+  }
+  show.sort((p, q) => q.z - p.z); ctx.lineJoin = "round"; ctx.lineWidth = .8;
+  const flatLight = onAxis, seams = onAxis > 0 || solid > 0; // strokes only where shards must read as one surface
+  const face = (ps, col, lum, seam) => { const c = css(mixC(back, col, lum)); ctx.beginPath(); ps.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); if (seam) { ctx.strokeStyle = c; ctx.stroke(); } };
+  const turn = (ps) => ps.reduce((s, a, i) => { const b = ps[(i + 1) % ps.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0);
+  // once the shards are one flat solid, all its edges go under all its faces
+  const one = solid >= 1 && t < 5.7;
+  for (const pass of one ? [0, 1] : [2]) for (const q of show) {
+    const e = [0, 1, 2].map((d) => q.a[2][d] - q.a[0][d]), f = [0, 1, 2].map((d) => q.a[4][d] - q.a[0][d]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n) || 1, li = Math.abs(n.reduce((s, v, i) => s + v * L[i], 0) / l);
+    const lum = mix(mix(.5 + .5 * li, 1, solid) * mix(clamp(1.75 - q.z / V / R * .75), 1, solid), 1, flatLight);
+    if (pass !== 1) for (let i = 0; i < V; i++) { const j = (i + 1) % V, s = [q.pa[i], q.pb[i], q.pb[j], q.pa[j]]; if (turn(s) < 0) face(s, mixC(q.col, [0, 0, 0], .35), lum * .72); }
+    if (pass !== 0) if (turn(q.pa) < 0) face(q.pa, q.col, lum, seams); else face(q.pb, q.col, lum * .9, seams);
+  }
+  caps.forEach((c, i) => { const a = i === 0 ? between(t, .5, .62) * (1 - between(t, .95, 1.05)) : i === 6 ? between(t, 6.4, 6.6) : between(t, i + .12, i + .28) * (1 - between(t, i + .88, i + .99)); c.style.opacity = a; c.style.transform = `translateY(${(1 - a) * 18}px)`; c.classList.toggle("on", a > .5); });
+});
+</script></body></html>

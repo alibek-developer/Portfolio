@@ -1,9 +1,10 @@
 # Alibek — portfolio
 
-Black-and-white, typography-led portfolio with a 3D hero and scroll-driven motion.
-Next.js (App Router) · React · TypeScript · Tailwind CSS 4 · GSAP (ScrollTrigger, SplitText, ScrambleText) · Lenis · Three.js / React Three Fiber.
+True-black portfolio drawn in white line: girih, the geometric patterns of Registan, computed and drawn live on a 2D canvas.
+The home page is one scroll-driven story, "how I work": understand, plan, build, check, then one white star per project, then about and contact. Copying the email places the visitor's star in the empty spot. Type is Archivo. Colour comes only from real things: tool logos (`src/data/brands.ts`) and each project's `color`.
+Next.js (App Router), React, TypeScript, Tailwind CSS 4. No animation or 3D libraries.
 
-Design and plan: `docs/superpowers/specs/2026-12-19-portfolio-design.md`, `docs/superpowers/plans/2026-12-19-portfolio-v1.md`.
+Design: `docs/superpowers/specs/2026-12-31-portfolio-2027-girih-design.md`. Earlier versions: `archive/v1-src`, `archive/v2-src`, `archive/v3-src`.
 
 ## Run
 
@@ -14,40 +15,30 @@ npm run lint && npm run typecheck && npm test
 npm run build && npm start
 ```
 
-## Languages
-
-English is served at `/`, Uzbek at `/uz` (and `/uz/work/<slug>`). Internally both live under `src/app/[lang]`; `next.config.ts` rewrites `/` and `/work/:slug` to the English segment.
-All copy lives in `src/data/translations.ts` (typed; a test checks that `en` and `uz` have the same keys). Accent words in headlines are wrapped in `*asterisks*`.
-
-## Edit content
+## Where things are
 
 | What | Where |
 |---|---|
-| Email, GitHub, site URL | `src/data/personal.ts` |
 | Page copy (EN/UZ) | `src/data/translations.ts` |
-| Skills | `src/data/skills.ts` |
 | Projects | `src/data/projects.ts` |
+| Email, GitHub, site URL | `src/data/personal.ts` |
+| Colours and type sizes | `src/app/globals.css` |
+| Story chapters and their order | `src/components/sections/Story.tsx` |
+| Story timing and camera (tested) | `src/lib/story.ts` |
+| Story drawing and scroll | `src/components/girih/StoryStage.tsx` |
+| Pattern geometry and tile colours | `src/lib/girih.ts` |
 
-### Add a project
+English is served at `/`, Uzbek at `/uz`. A test checks that both languages have the same keys.
 
-Edit `src/data/projects.ts`: fill one of the `draft` entries (or add a new one) with real details in both languages, then set `status: "published"`. It then appears in Selected Work and gets its own page at `/work/<slug>` and `/uz/work/<slug>` automatically. Drafts are neither rendered nor routed. Add real screenshots under `public/projects/` and list them in `gallery` to show the gallery section.
+## Add a project
 
-### HDP Academy live link
+Fill in a `draft` entry in `src/data/projects.ts` in both languages and set `status: "published"`. It gets its own star and chapter on the home page automatically, and its own page at `/work/<slug>`. List real screenshots (under `public/projects/`) in `gallery`.
 
-`showLive: false` hides the live link because `https://hdpapp-topaz.vercel.app/` currently serves the raw `index.ts` source instead of the app (the HDP repo's `vercel.json` has no build or output configuration; an Expo web export would fix it). Once it works, set `showLive: true`.
+## HDP Academy links
 
-## Deploy to Vercel
+- `showGithub: false`: the public repo contains hidden obfuscated code in `init`, `backend/init` and `eslint.config.js`. Clean the repo before setting this to `true`.
+- `showLive: false`: the deployment served raw source instead of the app when last checked (2026-12-19).
 
-1. Push this folder as its own repository (it currently sits inside a larger repo) and import it in Vercel. Framework preset: Next.js, defaults for build and output.
-2. Deploy once to get the production URL.
-3. Add the environment variable `NEXT_PUBLIC_SITE_URL` (see `.env.example`) with that URL (or your custom domain) and redeploy, so canonical URLs, `hreflang`, the sitemap and Open Graph use it.
-4. Check `/sitemap.xml`, `/robots.txt`, and share a link to confirm the preview image (`/opengraph-image`).
+## Deploy
 
-## Known limitations
-
-- The HDP visual is an illustrative wireframe mockup, labelled as such; there are no real app screenshots yet.
-- Projects two and three are unpublished placeholders (no real details were provided).
-- "1+ year of experience" is shown in the hero and About; the timeline shows "2022 — started programming" and "2026 — HDP Academy". Adjust the wording in `translations.ts` if you prefer a different framing.
-- Without `NEXT_PUBLIC_SITE_URL`, metadata falls back to `http://localhost:3000`.
-- Lighthouse was not run in this environment; performance relies on a lazy-loaded 3D scene that pauses off-screen, reduced DPR/geometry on mobile, and a static fallback.
-# Portfolio
+Import the repo in Vercel, deploy, then set `NEXT_PUBLIC_SITE_URL` (see `.env.example`) to the production URL and redeploy. Without it, metadata points to `http://localhost:3000`.

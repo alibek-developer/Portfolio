@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+/* True black, white line, grey for secondary text. Colour comes only from real things: brand logos and a project's own star. */
+:root {
+  --bg: #000000;
+  --surface: #0d0d0d;
+  --fg: #ffffff;
+  --fg-2: #a0a0a0;
+  --line: rgba(255, 255, 255, 0.2);
+  --gutter: clamp(1.25rem, 4.5vw, 4.5rem);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-line: var(--line);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+}
+
+html { overflow-anchor: none; background: var(--bg); color: var(--fg); scroll-behavior: smooth; scroll-padding-top: 4rem; -webkit-text-size-adjust: 100%; }
+body { min-height: 100svh; overflow-x: clip; font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+::selection { background: var(--fg); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+
+.container-x { padding-inline: var(--gutter); max-width: 100rem; margin-inline: auto; width: 100%; }
+.name, .h1, .h2, .font-display { font-weight: 600; font-stretch: 108%; letter-spacing: -0.035em; }
+.name { font-size: clamp(4.75rem, 13.2vw, 14rem); line-height: 0.86; }
+.h1 { font-size: clamp(2.3rem, 7vw, 6.5rem); line-height: 1; text-wrap: balance; }
+.h2 { font-size: clamp(2rem, 4.6vw, 4.25rem); line-height: 1.05; text-wrap: balance; }
+.h3 { font-size: clamp(1.4rem, 2vw, 1.75rem); line-height: 1.2; letter-spacing: -0.015em; font-weight: 500; }
+.lead { font-size: clamp(1.2rem, 1.75vw, 1.65rem); line-height: 1.4; letter-spacing: -0.015em; text-wrap: pretty; }
+
+/* Story: a pinned canvas with chapters scrolling over it. --p and --x are set by StoryStage; without it everything is visible. */
+:root { --stage: calc(100svh - 4rem); }
+.stage { height: var(--stage); }
+.stage-pull { margin-top: calc(var(--stage) * -1); }
+.chapter { position: relative; height: calc(var(--stage) * var(--len)); }
+.chapter-anchor { position: absolute; top: calc((100% - var(--stage)) * var(--at)); }
+.chapter-pin { position: sticky; top: 4rem; height: var(--stage); display: flex; opacity: calc(1 - var(--x, 0) * 2.2); }
+.chapter-text { position: relative; z-index: 1; width: 100%; max-width: 100rem; margin: auto auto 0; padding: 0 var(--gutter) 2rem; }
+/* colour alpha, not opacity: opacity would give every word its own layer and slow scrolling */
+.word { color: rgb(255 255 255 / clamp(0.16, (var(--p, 1) - var(--at)) * 14, 1)); }
+.arrive { opacity: clamp(0, (var(--p, 1) - var(--at)) * 8, 1); transform: translateY(calc((1 - clamp(0, (var(--p, 1) - var(--at)) * 8, 1)) * 3rem)); }
+
+
+@media (max-width: 767px) and (max-height: 700px) {
+  .chapter-text { padding-bottom: 1rem; }
+  .chapter-text .name { font-size: 4rem; }
+  .chapter-text a { padding-inline: 0.9rem; font-size: 0.95rem; }
+  .chapter-text .lead { font-size: 1.1rem; margin-top: 0.75rem; }
+}
+
+@media (min-width: 768px) {
+  .chapter-text { margin-block: auto; padding-block: 2rem; }
+  .chapter-text > * { max-width: min(39vw, 40rem); }
+}
+
+/* Text tied to the drawing: the canvas draws a line at --rule, the title and sentence sit around it (see ruleAt, drawTie). */
+.chapter-text.tied { --rule: 50%; position: absolute; inset: var(--rule) 0 0; margin: 0 auto; padding-block: 1.25rem 0; }
+.tied-title { font-family: var(--font-display, var(--font-sans)); font-size: clamp(2.9rem, 14.5vw, 5.5rem); font-weight: 650; line-height: 0.98; letter-spacing: -0.035em; text-wrap: balance; }
+.tied-note { display: block; margin-bottom: 0.6rem; font-family: var(--font-sans); font-size: 1.0625rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--fg-2); }
+div.tied-title { font-size: clamp(2.2rem, 11vw, 4.5rem); }
+.tied-body { margin-top: 1rem; }
+.tied-line { font-size: 1.5rem; font-weight: 500; line-height: 1.32; letter-spacing: -0.015em; text-wrap: pretty; }
+.tied-line-long { font-size: 1.2rem; line-height: 1.4; }
+
+@media (max-width: 767px) and (max-height: 699px) {
+  .chapter-text.tied { --rule: 41%; padding-top: 0.75rem; }
+  .tied-note { margin-bottom: 0.2rem; font-size: 0.95rem; }
+  div.tied-title { font-size: 2.1rem; }
+  .tied-line-long { font-size: 1.1rem; }
+}
+
+@media (min-width: 768px) {
+  .chapter-text.tied { inset: 0; display: grid; grid-template-rows: 1fr 1fr; padding-block: 0; }
+  .chapter-text.tied > * { max-width: 42vw; }
+  .tied-title { align-self: end; padding-bottom: 1.6rem; font-size: clamp(3.25rem, 7.8vw, 9rem); }
+  div.tied-title { font-size: clamp(3rem, 6.2vw, 7.25rem); }
+  .tied-note { font-size: 1.25rem; }
+  .tied-body { margin-top: 0; padding-top: 1.75rem; }
+  .tied-line { max-width: 17em; font-size: clamp(1.5rem, 2.35vw, 2.75rem); line-height: 1.25; }
+  .tied-line-long { max-width: 24em; font-size: clamp(1.2rem, 1.6vw, 1.9rem); line-height: 1.4; }
+}
+
+/* Chapter links, bottom left, on screens with room for them. */
+.story-progress { display: none; }
+@media (min-width: 768px) and (min-height: 680px) {
+  .story-progress { display: block; position: sticky; z-index: 20; top: calc(100svh - 4.5rem); height: 4.5rem; margin-bottom: -4.5rem; pointer-events: none; }
+  .story-progress a { pointer-events: auto; display: flex; align-items: center; width: 2.25rem; height: 2.5rem; padding-right: 0.4rem; }
+  .story-progress a::before { content: ""; width: 100%; height: 2px; background: rgb(255 255 255 / 0.28); transition: background-color 0.2s, height 0.2s; }
+  .story-progress a[data-done]::before { background: var(--fg); }
+  .story-progress a:hover::before, .story-progress a[aria-current]::before { height: 5px; }
+}
+
+/* The last screen sits inside the outline of the empty place. */
+.closing { margin: auto; width: 100%; padding-inline: var(--gutter); display: grid; gap: 2.25rem; }
+.closing-rule { height: 1.35px; margin-block: 0.9rem; background: rgb(255 255 255 / 0.85); transform-origin: left; transform: scaleX(clamp(0, (var(--p, 1) - var(--at)) * 8, 1)); }
+.closing-text { font-size: 1.1rem; line-height: 1.45; text-wrap: pretty; }
+@media (max-width: 767px) and (max-height: 699px) {
+  .closing { gap: 1.25rem; }
+  .closing .h2 { font-size: 1.6rem; }
+  .closing-rule { margin-block: 0.5rem 0.6rem; }
+  .closing-text { font-size: 1rem; line-height: 1.4; }
+}
+@media (min-width: 768px) {
+  .closing { padding-inline: 15vw; grid-template-columns: 5fr 7fr; gap: 0; }
+  .closing > :first-child > :not(.closing-rule) { margin-right: clamp(1.25rem, 3vw, 3rem); }
+  .closing .h2 { font-size: clamp(1.9rem, 3.5vw, 4.25rem); }
+  .closing-rule { margin-block: 1.4rem 1.6rem; }
+  .closing-text { font-size: clamp(1.1rem, 1.5vw, 1.6rem); max-width: 26em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .chapter { height: var(--stage); }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}

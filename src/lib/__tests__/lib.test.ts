@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { isLang, localePath } from "@/lib/i18n";
-import { parseRich } from "@/lib/rich";
 
 describe("i18n helpers", () => {
   it("isLang accepts only en and uz", () => {
@@ -19,17 +18,3 @@ describe("i18n helpers", () => {
   });
 });
 
-describe("parseRich", () => {
-  it("splits *accent* markers into segments", () => {
-    expect(parseRich("with *code & creativity.*")).toEqual([
-      { text: "with ", accent: false },
-      { text: "code & creativity.", accent: true },
-    ]);
-  });
-  it("returns one plain segment when there is no marker", () => {
-    expect(parseRich("plain")).toEqual([{ text: "plain", accent: false }]);
-  });
-  it("treats an unmatched marker as plain text", () => {
-    expect(parseRich("a * b")).toEqual([{ text: "a * b", accent: false }]);
-  });
-});

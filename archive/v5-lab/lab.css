@@ -1,0 +1,9 @@
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.switch{position:fixed;z-index:99;right:14px;bottom:14px;display:flex;gap:2px;padding:4px;border-radius:8px;background:#161616;color:#fff;font:500 14px/1 system-ui,sans-serif;box-shadow:0 0 0 1px #ffffff30}
+.switch a{display:grid;place-items:center;min-width:36px;height:36px;padding:0 10px;border-radius:5px;text-decoration:none}
+.switch a:hover{background:#333}.switch a[aria-current]{background:#fff;color:#000}

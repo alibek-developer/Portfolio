@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>4. Bir kun</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;800&family=Golos+Text:wght@400;500&display=swap"><link rel="stylesheet" href="lab.css"><link rel="icon" href="/icon.svg">
+<style>
+body{font-family:"Golos Text",sans-serif;color:var(--ink,#20232b);background:#c3cbdb}
+#story{height:1000vh}canvas{position:absolute;inset:0;width:100%;height:100%}
+.time{position:absolute;left:5vw;top:5vh;font:300 clamp(2.2rem,5vw,4.6rem)/1 Unbounded,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.cap{position:absolute;left:5vw;right:5vw;bottom:7vh;opacity:0;pointer-events:none;max-width:27em;font-size:clamp(1.2rem,1.9vw,1.8rem);line-height:1.38}
+.cap.on{pointer-events:auto}.cap a{font-weight:500;text-underline-offset:.2em}.cap h1,.cap h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:767px){.cap{left:20px;right:20px;bottom:84px}.time{left:20px;top:24px}}
+</style></head><body><main id="story"><div class="pin"><canvas id="c" aria-hidden="true"></canvas><p class="time" aria-hidden="true">06:00</p>
+<section class="cap"><h1>Alibek</h1><p>O'zbekistonlik dasturiy ta'minot muhandisi.</p></section>
+<section class="cap"><h2>Tushunish</h2><p>Kun savoldan boshlanadi. Avval muammoni tushunaman, keyin yechim haqida o'ylayman.</p></section>
+<section class="cap"><h2>Loyihalash</h2><p>Kod yozishdan oldin tuzilishini aniqlayman.</p></section>
+<section class="cap"><h2>Qurish</h2><p>Eng yorug' payt. Kichik qismlardan boshlab, ularni bir tizimga ulayman.</p></section>
+<section class="cap"><h2>Tekshirish</h2><p>Kechki yorug'likda har bir notekislik ko'rinadi. Ishlayotganini tekshirmaguncha tugadi demayman.</p></section>
+<section class="cap"><h2>HDP Academy</h2><p>Kun natijasi: matematikani bosqichma-bosqich o'rgatadigan mobil ilova, 2026. <a href="/uz/work/hdp-academy">Loyiha haqida o'qish</a></p></section>
+<section class="cap"><h2>Ertaga?</h2><p>Chiroq hali yoniq. Keyingi loyiha haqida yozing: <a href="mailto:a1ibekdew0@gmail.com">a1ibekdew0@gmail.com</a></p></section>
+</div></main>
+<script type="module">
+import { clamp, between, mix, hex, mixC, css, key, still, scroller, canvas } from "./lab.js";
+const words = [["ALIBEK"], ["TUSHU", "NISH"], ["LOYIHA", "LASH"], ["QURISH"], ["TEKSHI", "RISH"], ["HDP", "ACADEMY"], ["ERTAGA?"]];
+const hours = [[0, 6], [1, 7.5], [2, 9.5], [3, 12.2], [4, 17.6], [5, 20], [6, 23], [7, 24]];
+const ground = [[5.5, hex("#aab6d0")], [7, hex("#ecc9b8")], [9, hex("#e6e8ea")], [12.5, hex("#fafafa")], [15.5, hex("#f6e7c6")], [18, hex("#f0a05a")], [19.4, hex("#a8586a")], [21, hex("#2b2c55")], [23, hex("#0b0d1a")], [24, hex("#07080f")]];
+const shade = [[5.5, hex("#4a5a86")], [7, hex("#8a6a8c")], [9, hex("#8d99ad")], [12.5, hex("#a9b0ba")], [15.5, hex("#a98f78")], [18, hex("#8a3b2c")], [19.4, hex("#42234f")], [21, hex("#11122c")], [24, hex("#000005")]];
+// Shadows are swept on a half-size layer: far less work, and their edges come out soft.
+const Q = 0.5;
+let sprites = [], layer = document.createElement("canvas"), tmp = document.createElement("canvas");
+const build = (s) => {
+  const make = (ls, k) => { const c = document.createElement("canvas"); c.width = s.w * k; c.height = s.h * k; const x = c.getContext("2d"); x.scale(k, k); x.font = `800 100px Unbounded`; const W = Math.max(...ls.map((l) => x.measureText(l).width)), z = Math.min((s.w * (s.w < 768 ? .84 : .78) / W) * 100, (s.h * .5) / ls.length); x.font = `800 ${z}px Unbounded`; x.textBaseline = "middle"; x.fillStyle = "#fff"; ls.forEach((l, i) => x.fillText(l, s.w < 768 ? 20 : s.w * .05 + (s.w * .9 - (W * z) / 100) / 2, s.h * .45 + (i - (ls.length - 1) / 2) * z * .98)); return { c, x, w: s.w, h: s.h }; };
+  layer.width = tmp.width = s.w * Q; layer.height = tmp.height = s.h * Q;
+  sprites = words.map((ls) => ({ low: make(ls, Q).c, face: make(ls, s.dpr) }));
+};
+const S = canvas(document.getElementById("c"), build, 1.5); document.fonts.load("800 100px Unbounded").then(() => build(S));
+const caps = [...document.querySelectorAll(".cap")], clock = document.querySelector(".time");
+const lamp = { x: .62, y: .3, tx: .62, ty: .3 }; addEventListener("pointermove", (e) => { lamp.tx = e.clientX / innerWidth; lamp.ty = e.clientY / innerHeight; });
+/** Sweeps the word along (dx, dy) by doubling, so any length costs only a few draws. */
+function sweep(sprite, dx, dy, color) {
+  const len = Math.hypot(dx, dy), a = layer.getContext("2d"), b = tmp.getContext("2d"); a.globalCompositeOperation = "source-over"; a.clearRect(0, 0, layer.width, layer.height); a.drawImage(sprite, 0, 0);
+  let done = 1; while (done < len) { const step = Math.min(done, len - done), k = step / len; b.clearRect(0, 0, tmp.width, tmp.height); b.drawImage(layer, 0, 0); a.drawImage(tmp, dx * k, dy * k); done += step; }
+  a.globalCompositeOperation = "source-in"; a.fillStyle = color; a.fillRect(0, 0, layer.width, layer.height); return layer;
+}
+/** Recolours a word in place; its shape is kept by source-in. */
+function tint({ c, x, w, h }, color) { x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, w, h); return c; }
+scroller(document.getElementById("story"), 7, (t, now, dt) => {
+  const { ctx, w, h, dpr } = S, i = Math.min(6, Math.floor(t)), u = t - i, hr = key(hours, t), night = between(hr, 20.6, 22.6);
+  const up = (i === 0 ? 1 : between(u, .02, .26)) * (i === 6 ? 1 : 1 - between(u, .82, .98));
+  lamp.x += (lamp.tx - lamp.x) * (1 - Math.exp(-dt * 6)); lamp.y += (lamp.ty - lamp.y) * (1 - Math.exp(-dt * 6));
+  const G = key(ground, hr, mixC), D = key(shade, hr, mixC), size = Math.min(w, h * 1.4);
+  // the sun crosses from left to right; low sun, long shadow
+  const day = clamp((hr - 5.6) / 14), ang = mix(-.25, Math.PI + .25, day), long = size * mix(.05, .5, Math.pow(Math.abs(day - .5) * 2, 1.6));
+  let dx = Math.cos(ang) * long, dy = (.22 + .3 * Math.sin(ang)) * long;
+  const lx = lamp.x * w, ly = lamp.y * h, vx = w / 2 - lx, vy = h * .45 - ly, vl = Math.hypot(vx, vy) || 1, reach = size * .1 + Math.min(vl, size) * .28;
+  dx = mix(dx, (vx / vl) * reach, night); dy = mix(dy, (vy / vl) * reach, night);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = css(G); ctx.fillRect(0, 0, w * dpr, h * dpr);
+  if (night > 0) { const g = ctx.createRadialGradient(lx * dpr, ly * dpr, 0, lx * dpr, ly * dpr, size * .85 * dpr); g.addColorStop(0, `rgb(255 214 150 / ${.62 * night})`); g.addColorStop(.35, `rgb(214 140 84 / ${.26 * night})`); g.addColorStop(1, "rgb(0 0 0 / 0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w * dpr, h * dpr); }
+  if (up > .002) {
+    const W = w * dpr, H = h * dpr, lift = 7 * up * dpr;
+    ctx.globalAlpha = mix(.62, .8, night) * Math.min(1, up * 3); ctx.drawImage(sweep(sprites[i].low, dx * up * Q, dy * up * Q, css(D)), 0, 0, W, H);
+    ctx.globalAlpha = Math.min(1, up * 3); tint(sprites[i].face, css(mixC(G, D, .5))); for (let k = 0; k <= lift; k += 2) ctx.drawImage(sprites[i].face.c, 0, -k);
+    ctx.drawImage(tint(sprites[i].face, css(mixC(mixC(G, [255, 255, 255], .72), hex("#ffe2b8"), night * .75))), 0, -lift); ctx.globalAlpha = 1;
+  }
+  document.body.style.setProperty("--ink", hr > 18.7 ? "#fff" : "#20232b");
+  const m = Math.floor((hr % 24) * 12) * 5; clock.textContent = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  caps.forEach((c, k) => { const a = k !== i ? 0 : (k === 0 ? 1 : between(u, .14, .32)) * (k === 6 ? 1 : 1 - between(u, .8, .94)); c.style.opacity = a; c.style.transform = `translateY(${(1 - a) * 14}px)`; c.classList.toggle("on", a > .5); });
+});
+</script></body></html>

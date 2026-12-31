@@ -1,0 +1,152 @@
+/* A white room in the morning: window light, soft shadows, black buttons, one warm accent. */
+html:has(.namuna) { background: #dfe4e7; }
+.namuna {
+  --wall: #dfe4e7; --ink: #11161a; --ink-2: #4c575e; --hot: #ff5a24; --teal: #0c7f8a;
+  --lift: 0 0 0 1px #11161a0d, 0 1px 1px #11161a0f, 0 6px 10px -3px #1d2b3314, 0 28px 48px -14px #1d2b3338;
+  position: relative; isolation: isolate; padding-top: 0.9rem; overflow: clip; min-height: 100svh; background: var(--wall); color: var(--ink); font-family: var(--n-font), sans-serif; line-height: 1.45;
+}
+.namuna ::selection { background: var(--ink); color: #fff; }
+.namuna :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* leaves are painted in the wall's colour, so they only show where the light falls */
+.n-wall { position: absolute; z-index: -1; inset: 0 0 auto; height: max(62rem, 100svh); overflow: hidden; -webkit-mask: linear-gradient(#000 75%, #0000); mask: linear-gradient(#000 75%, #0000); }
+.n-light, .n-leaf { position: absolute; background: url(/namuna/yorug.webp) center / 100% 100%; }
+.n-light { width: max(118vw, 90rem); aspect-ratio: 1.6; left: 50%; top: -5rem; translate: -50% 0; }
+.n-leaf { width: max(88vw, 68rem); aspect-ratio: 1.5; right: -4vw; top: -3rem; background-image: url(/namuna/barg-1.webp); transform-origin: 100% 0; animation: n-sway 11s ease-in-out infinite alternate; will-change: transform; }
+.n-leaf-far { right: -10vw; top: 4rem; background-image: url(/namuna/barg-2.webp); opacity: 0.75; animation-duration: 16s; animation-delay: -6s; }
+@keyframes n-sway { from { transform: rotate(-1.1deg); } 40% { transform: rotate(0.7deg) translateY(4px); } to { transform: rotate(1.8deg) translateX(-8px); } }
+
+.n-head { position: sticky; z-index: 40; top: 0.9rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: min(100% - 2.5rem, 74rem); min-height: 4rem; margin: 0 auto; padding: 0.45rem 0.5rem 0.45rem 1.5rem; border-radius: 1.25rem; background: #fff; box-shadow: var(--lift); }
+.n-logo { justify-self: start; padding-block: 0.6rem; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.035em; }
+.n-nav { justify-self: end; display: flex; align-items: center; gap: 1.4rem; font-weight: 500; }
+.n-nav > a:first-child { padding-block: 0.6rem; }
+.n-nav > a:first-child:hover { text-decoration: underline; text-underline-offset: 5px; }
+.n-lang a { display: inline-block; padding: 0.6rem 0.4rem; color: var(--ink-2); }
+.n-lang a[aria-current] { color: var(--ink); font-weight: 700; }
+.namuna .design-switch { background: #e9edef; box-shadow: none; color: var(--ink); border-radius: 0.8rem; font-size: 0.95rem; }
+.namuna .design-switch a { border-radius: 0.6rem; }
+.namuna .design-switch a:hover { background: #fff9; }
+.namuna .design-switch a[aria-current] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px #1d2b3326; }
+
+.n-black { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0 1.35rem; border-radius: 0.85rem; background: linear-gradient(#343b40, #0d1114 62%); color: #fff; font-weight: 600; white-space: nowrap; cursor: pointer; box-shadow: inset 0 1px 0 #ffffff47, inset 0 0 0 1px #0d1114, 0 1px 2px #0d111466, 0 10px 18px -8px #0d1114a6; transition: transform 0.18s, filter 0.18s; }
+.n-black:hover { filter: brightness(1.25); }
+.n-black:active { transform: translateY(1px) scale(0.985); }
+.n-black svg { transition: transform 0.2s; }
+.n-black:hover svg { transform: translateX(3px); }
+.n-big { min-height: 3.75rem; padding-inline: 1.9rem; border-radius: 1.05rem; font-size: 1.15rem; }
+
+.n-hero { padding: clamp(2.6rem, 7.2vh, 5rem) 1.25rem 0; text-align: center; }
+.n-hero h1 { font-size: clamp(2.35rem, 5.3vw, 5.1rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.052em; }
+.n-tile { display: inline-grid; place-items: center; width: 1.06em; height: 1.06em; margin-inline: 0.06em; margin-block: -0.2em; vertical-align: -0.2em; border-radius: 0.29em; color: #fff; background: radial-gradient(120% 90% at 50% 0, #ff9a5c, var(--hot) 58%, #ee4310); box-shadow: 0 0 0 0.075em #fff, inset 0 0.025em 0 #ffffff8c, 0 0.1em 0.12em 0.05em #1d2b331f, 0 0.32em 0.42em -0.04em #b9461a6b; rotate: -5deg; }
+.n-tile svg { width: 0.62em; height: 0.62em; filter: drop-shadow(0 0.03em 0.03em #a8300680); }
+.n-lead { margin-top: 1.1rem; font-size: clamp(1.1rem, 1.35vw, 1.3rem); color: var(--ink-2); text-wrap: balance; }
+.n-form { display: flex; align-items: center; gap: 0.75rem; width: min(100%, 33rem); margin: 1.6rem auto 0; padding: 0.45rem 0.45rem 0.45rem 1.2rem; border-radius: 1.3rem; background: #fff; box-shadow: var(--lift); transition: box-shadow 0.2s; }
+.n-form:focus-within { box-shadow: 0 0 0 2px var(--ink), 0 28px 48px -14px #1d2b3338; }
+.n-form > svg { flex: none; color: var(--hot); }
+.n-form input { flex: 1; min-width: 0; height: 3.15rem; background: none; font-size: 1.15rem; font-weight: 500; letter-spacing: -0.015em; caret-color: var(--hot); }
+.namuna .n-form input:focus-visible { outline: none; }
+.n-form input::placeholder { color: #66727a; opacity: 1; font-weight: 400; }
+.n-form .n-black { min-height: 3.15rem; }
+
+/* ---- the sample: every size inside a card is relative to that card */
+.n-stage { margin-top: clamp(2.2rem, 5vh, 3.4rem); font-family: var(--n-mock), sans-serif; }
+.n-cards { display: grid; grid-template-columns: 17.5fr 41fr 17fr 18.5fr; gap: clamp(0.8rem, 1.35vw, 1.4rem); align-items: start; width: min(100% - 2.5rem, 92rem); margin-inline: auto; }
+.n-cards > * { container-type: inline-size; animation: n-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.n-chat { margin-top: 2.6rem; } .n-phone { margin-top: 1.2rem; animation-delay: 0.07s !important; } .n-desk { margin-top: 3.8rem; animation-delay: 0.14s !important; }
+@keyframes n-rise { from { opacity: 0; transform: translateY(46px); } }
+.n-card { overflow: hidden; border-radius: 1.25rem; background: #fff; box-shadow: var(--lift); }
+.n-mark { flex: none; display: inline-grid; place-items: center; width: 2em; height: 2em; border-radius: 0.62em; color: #fff; background: linear-gradient(#23a5b0, var(--teal)); box-shadow: inset 0 1px 0 #ffffff66; }
+.n-mark svg { width: 62%; height: 62%; }
+.n-brand { display: flex; align-items: center; gap: 0.6em; min-width: 0; font-weight: 800; letter-spacing: -0.03em; }
+.n-brand > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n-stage em { font-style: normal; } .n-stage i { font-style: normal; }
+
+.n-chat { background: #dfe9ec; }
+.n-chat header { display: flex; align-items: center; gap: 3.4cqw; padding: 4.4cqw; background: #fff; font-size: 5.7cqw; line-height: 1.2; }
+.n-chat header div { min-width: 0; } .n-chat header b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -0.02em; }
+.n-chat header small { font-size: 4.9cqw; color: var(--ink-2); }
+.n-chat header .n-mark { border-radius: 50%; }
+.n-talk { display: flex; flex-direction: column; align-items: flex-start; gap: 3.2cqw; padding: 5cqw 4.4cqw 7cqw; font-size: 5.5cqw; line-height: 1.36; }
+.n-talk p { max-width: 88cqw; padding: 3cqw 4.2cqw; border-radius: 5.4cqw 5.4cqw 5.4cqw 1.6cqw; background: #fff; box-shadow: 0 1px 1px #1d2b3314; }
+.n-talk .me { align-self: flex-end; max-width: 76cqw; border-radius: 5.4cqw 5.4cqw 1.6cqw 5.4cqw; background: #c9f0d2; }
+.n-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6cqw; margin-top: 1.6cqw; }
+.n-keys i { padding: 2.6cqw 3.6cqw; border-radius: 3.4cqw; text-align: center; font-weight: 700; color: #fff; background: #5c7f8ab8; }
+.n-chat footer { display: flex; align-items: center; gap: 3cqw; padding: 3cqw 3cqw 3cqw 4.4cqw; background: #fff; font-size: 5.5cqw; color: #66727a; }
+.n-chat footer span { flex: 1; } .n-chat footer svg { width: 1.25em; height: 1.25em; }
+.n-chat footer b { display: grid; place-items: center; width: 11cqw; height: 11cqw; border-radius: 50%; color: #fff; background: #2a9fdc; }
+
+.n-bar { display: flex; align-items: center; gap: 1.1cqw; padding: 1.5cqw 2cqw; background: #f3f5f6; font-size: 2.05cqw; }
+.n-bar > i { width: 1.5cqw; height: 1.5cqw; border-radius: 50%; background: #cdd4d8; }
+.n-bar span { display: flex; align-items: center; justify-content: center; gap: 0.8cqw; width: 46cqw; margin-inline: auto; translate: -3cqw 0; padding: 0.75cqw 2cqw; border-radius: 1.2cqw; background: #fff; color: var(--ink-2); overflow: hidden; white-space: nowrap; }
+.n-bar svg { flex: none; }
+.n-page nav { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 2cqw 3cqw; font-size: 2.15cqw; }
+.n-page nav .n-brand { flex: 0 1 38cqw; font-size: 2.7cqw; }
+.n-links { display: flex; gap: 2.6cqw; font-weight: 600; color: #35424a; }
+.n-page em { flex: none; display: inline-flex; align-items: center; gap: 1cqw; padding: 1.35cqw 2.3cqw; border-radius: 99px; background: var(--teal); color: #fff; font-weight: 700; }
+.n-photo { display: flex; flex-direction: column; align-items: flex-start; margin-inline: 1.8cqw; padding: 6cqw 4.5cqw 6.4cqw; min-height: 45cqw; border-radius: 2.4cqw; background: linear-gradient(90deg, #f2f8faf7 20%, #f2f8fac7 44%, #f2f8fa00 68%), url(/namuna/klinika.webp) 70% 62% / cover; }
+.n-photo h2 { max-width: 47cqw; font-size: 6.1cqw; font-weight: 700; line-height: 1.06; letter-spacing: -0.045em; text-wrap: balance; color: #0b2b31; }
+.n-photo p { max-width: 38cqw; margin-top: 2cqw; font-size: 2.45cqw; line-height: 1.42; color: #29444b; }
+.n-photo div { display: flex; gap: 1.2cqw; margin-top: auto; padding-top: 3cqw; font-size: 2.25cqw; }
+.n-photo .ghost { background: #fff; color: #0b2b31; }
+.n-page ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; padding: 1.8cqw; font-size: 2.35cqw; }
+.n-page li { display: flex; align-items: center; gap: 1.4cqw; padding: 2.1cqw; border-radius: 2cqw; background: #eff5f6; }
+.n-page li svg:first-child { width: 3.8cqw; height: 3.8cqw; color: var(--teal); } .n-page li svg:last-child { margin-left: auto; color: var(--ink-2); }
+
+.n-phone > .n-screen { overflow: hidden; border-radius: 14cqw; border: 3.4cqw solid #11161a; padding: 3cqw 5cqw 6cqw; background: #fff; box-shadow: inset 0 0 0 1px #0002, 0 0 0 1px #3b454b, 0 34px 54px -16px #1d2b3373; font-size: 5.6cqw; line-height: 1.3; }
+.n-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 1cqw 3cqw 5cqw; font-size: 5.2cqw; font-weight: 700; }
+.n-top i { width: 25cqw; height: 7cqw; border-radius: 9cqw; background: #11161a; }
+.n-screen > .n-brand { font-size: 6.3cqw; }
+.n-pic { height: 38cqw; margin-block: 4cqw 5cqw; border-radius: 6cqw; background: url(/namuna/klinika.webp) 78% 70% / 190%; }
+.n-screen h3 { font-size: 7.8cqw; font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; } .n-screen > small { color: var(--ink-2); font-size: 5.6cqw; }
+.n-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2cqw; margin-top: 4cqw; }
+.n-days span { display: grid; justify-items: center; padding: 2cqw 0; border-radius: 4cqw; background: #eff5f6; } .n-days small { font-size: 4.6cqw; }
+.n-times { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqw; margin-top: 2cqw; } .n-times i { padding: 2.3cqw; text-align: center; font-weight: 600; border-radius: 4cqw; box-shadow: inset 0 0 0 1px #d3dcdf; }
+.n-stage [data-on] { background: #d3eef0; color: #075861; box-shadow: inset 0 0 0 1.5px var(--teal); }
+.n-screen > em { display: block; margin-top: 4.5cqw; padding: 4.2cqw 2cqw; border-radius: 5cqw; text-align: center; font-weight: 700; color: #fff; background: var(--teal); }
+
+.n-desk { display: grid; gap: 1rem; }
+.n-push { display: flex; align-items: center; gap: 4cqw; padding: 4.4cqw; font-size: 5.7cqw; line-height: 1.25; } .n-push b { display: block; font-weight: 800; letter-spacing: -0.02em; } .n-push small { font-size: 5.2cqw; color: var(--ink-2); }
+.n-bell { flex: none; display: grid; place-items: center; width: 15cqw; height: 15cqw; border-radius: 4.6cqw; color: #fff; background: radial-gradient(120% 90% at 50% 0, #ff9a5c, var(--hot) 60%); box-shadow: inset 0 1px 0 #ffffff80; } .n-bell svg { width: 55%; height: 55%; }
+.n-list { padding: 5cqw 4.4cqw 4.4cqw; font-size: 5.4cqw; }
+.n-list h3 { display: flex; align-items: center; gap: 2.4cqw; margin-bottom: 3cqw; font-size: 6.1cqw; font-weight: 800; letter-spacing: -0.03em; } .n-list h3 svg { width: 8.4cqw; height: 8.4cqw; color: var(--teal); }
+.n-list li { display: flex; align-items: center; gap: 3.6cqw; min-height: 14cqw; padding: 2.4cqw 3cqw; border-radius: 4cqw; } .n-list li + li { margin-top: 1cqw; }
+.n-list li small { display: flex; align-items: center; gap: 1.2cqw; font-size: 4.8cqw; color: #1a6f9c; } .n-list li > svg { margin-left: auto; flex: none; width: 7cqw; height: 7cqw; color: #15935a; }
+.n-list [data-new] { background: #e6f5ec; }
+
+/* pressing the button replays the booking: question, times, choice, confirmation, notification */
+[data-run] .s1, [data-run] .s2, [data-run] .s3, [data-run] .s4, [data-run] .s5 { animation: n-pop 0.5s cubic-bezier(0.2, 1.2, 0.35, 1) both; }
+[data-run] .s1 { animation-delay: 0.7s; } [data-run] .s2 { animation-delay: 1.4s; } [data-run] .s3 { animation-delay: 2.2s; } [data-run] .s4 { animation-delay: 2.9s; } [data-run] .s5 { animation-delay: 3.6s; } [data-run] [data-new] { animation: n-fade 0.6s 3.8s both; }
+@keyframes n-pop { from { opacity: 0; transform: translateY(12px) scale(0.94); } }
+@keyframes n-fade { from { opacity: 0; } }
+
+.n-sample { margin: 2rem auto 0; padding-inline: 1.25rem; text-align: center; color: var(--ink-2); }
+.n-ask { padding: clamp(4rem, 10vh, 7rem) 1.25rem clamp(4rem, 9vh, 6rem); text-align: center; }
+.n-ask h2 { max-width: 19em; margin: 0 auto 2rem; font-size: clamp(1.9rem, 3.6vw, 3.4rem); font-weight: 600; line-height: 1.12; letter-spacing: -0.045em; text-wrap: balance; overflow-wrap: anywhere; } .n-ask h2 span { color: #c93a0a; }
+.n-work { width: min(100% - 2.5rem, 74rem); margin-inline: auto; padding-bottom: 6rem; scroll-margin-top: 7rem; }
+.n-work h2 { margin-bottom: 1.2rem; font-size: 1.35rem; font-weight: 600; letter-spacing: -0.025em; }
+.n-work ul { display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; border-radius: 1.25rem; background: #fff; box-shadow: var(--lift); }
+.n-work li + li { border-left: 1px solid #11161a14; }
+.n-work a { display: block; height: 100%; padding: 1.6rem 1.5rem; transition: background-color 0.2s; } .n-work a:hover { background: #f3f6f7; }
+.n-work b { display: block; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.035em; } .n-work span { color: var(--ink-2); }
+
+@media (max-width: 1023px) {
+  .n-head { grid-template-columns: 1fr auto; }
+  .n-cards { grid-template-columns: repeat(6, 1fr); max-width: 44rem; gap: 1.1rem; }
+  .n-site { grid-column: 1 / -1; order: -1; } .n-phone { grid-column: span 3; margin-top: 0; } .n-chat { grid-column: span 3; margin-top: 0; } .n-desk { grid-column: 1 / -1; margin: 0 auto; width: min(100%, 24rem); }
+  .n-work ul { grid-template-columns: 1fr 1fr; } .n-work li:nth-child(3) { border-left: 0; } .n-work li:nth-child(n + 3) { border-top: 1px solid #11161a14; }
+  .namuna .design-switch { background: #fff; box-shadow: var(--lift); } .namuna .design-switch a[aria-current] { background: var(--ink); color: #fff; }
+}
+@media (max-width: 639px) {
+  .n-head { width: calc(100% - 1.5rem); min-height: 3.5rem; } .n-wide { display: none !important; }
+  .n-hero h1 { font-size: clamp(2rem, 9.6vw, 2.9rem); } .n-hero h1 br { display: none; }
+  .n-form { gap: 0.6rem; padding-left: 0.9rem; } .n-form .n-black { padding-inline: 1rem; } .n-form input { font-size: 1.0625rem; }
+  .n-cards { display: flex; flex-direction: column; width: calc(100% - 1.5rem); gap: 1.4rem; } .n-cards > * { width: 100%; }
+  .n-phone { width: 74% !important; align-self: center; } .n-chat, .n-desk { width: 88% !important; align-self: center; }
+  /* the browser card is reflowed so its text stays readable */
+  .n-links { display: none; } .n-bar span { font-size: 3.4cqw; width: 62cqw; } .n-page nav { font-size: 3.4cqw; padding-block: 3cqw; } .n-page nav .n-brand { flex-basis: 52cqw; font-size: 4.5cqw; } .n-page em { padding: 2cqw 3.4cqw; }
+  .n-photo { min-height: 78cqw; padding: 6cqw 5cqw; background: linear-gradient(#f2f8faf5 36%, #f2f8fa4d 66%, #f2f8fa00), url(/namuna/klinika.webp) 72% 100% / cover; } .n-photo h2 { max-width: 78cqw; font-size: 8.8cqw; } .n-photo p { max-width: 74cqw; font-size: 4.1cqw; } .n-photo div { font-size: 3.6cqw; }
+  .n-page ul { font-size: 3.5cqw; } .n-page li { flex-direction: column; align-items: flex-start; padding: 3cqw; } .n-page li svg:first-child { width: 7cqw; height: 7cqw; } .n-page li svg:last-child { display: none; }
+  .n-work { padding-bottom: 7rem; } .n-work ul { grid-template-columns: 1fr; } .n-work li + li { border-left: 0; border-top: 1px solid #11161a14; } .n-work a { padding: 1.2rem 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .namuna *, .namuna *::before { animation: none !important; } }
+@media (max-width: 379px) { .n-form > svg, .n-form .n-black svg { display: none; } }

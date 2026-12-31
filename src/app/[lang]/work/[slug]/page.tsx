@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
 import { LANGS, getDictionary, isLang, localePath } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
 import { getProject, getPublishedProjects } from "@/data/projects";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { ProjectHero } from "@/components/projects/ProjectHero";
-import { ProjectGallery } from "@/components/projects/ProjectGallery";
+import { FlowScreens } from "@/components/projects/FlowScreens";
+import { Girih } from "@/components/girih/Girih";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Button } from "@/components/ui/Button";
-import { ScrollReveal } from "@/components/animations/ScrollReveal";
 
 type Params = Promise<{ lang: string; slug: string }>;
 
@@ -32,82 +31,66 @@ export default async function ProjectPage({ params }: { params: Params }) {
   if (!isLang(lang)) notFound();
   const project = getProject(slug);
   if (!project) notFound();
-
   const dict = getDictionary(lang);
   const d = dict.project;
   const published = getPublishedProjects();
-  const next = published.length > 1 ? published[(published.findIndex((p) => p.slug === slug) + 1) % published.length] : undefined;
-  const path = `/work/${slug}`;
-  const hasLive = project.showLive && project.liveUrl;
+  const next = published.length > 1 ? published[(published.indexOf(project) + 1) % published.length] : undefined;
+  const story = project.story && ([[d.task, project.story.task], [d.solution, project.story.solution], [d.result, project.story.result]] as const);
 
   return (
     <>
-      <Navbar lang={lang} dict={dict} path={path} />
+      <Navbar lang={lang} dict={dict} path={`/work/${slug}`} />
       <main id="main">
-        <ProjectHero project={project} lang={lang} dict={dict} />
-
-        <section className="border-t border-line py-20 md:py-32">
-          <div className="container-x grid gap-16 md:grid-cols-12">
-            <ScrollReveal className="md:col-span-5">
-              <h2 className="label">{d.overview}</h2>
-              <p className="lead mt-6">{project.description[lang]}</p>
-            </ScrollReveal>
-
-            <div className="space-y-14 md:col-span-6 md:col-start-7">
-              {project.features && (
-                <ScrollReveal>
-                  <h2 className="label">{d.features}</h2>
-                  <ul className="mt-4 border-t border-line">
-                    {project.features[lang].map((f) => (
-                      <li key={f} className="border-b border-line py-5 text-lg">
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-3 text-xs text-fg-3">{d.fromReadme}</p>
-                </ScrollReveal>
-              )}
-
-              <ScrollReveal>
-                <h2 className="label">{d.stack}</h2>
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {project.technologies.map((t) => (
-                    <li key={t} className="rounded-full border border-line px-4 py-2 text-sm text-fg-2">
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </ScrollReveal>
-
-              <ScrollReveal>
-                <h2 className="label">{d.links}</h2>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {project.github && <Button label={dict.work.github} href={project.github} external />}
-                  {hasLive && <Button label={dict.work.live} href={project.liveUrl!} external variant="ghost" />}
-                </div>
-              </ScrollReveal>
+        <section className="container-x py-16 md:py-28">
+          <h1 className="h1">{project.name}</h1>
+          <p className="mt-4 text-fg-2">{project.category[lang]}{project.year ? `, ${project.year}` : ""}</p>
+          <p className="lead mt-10 max-w-[30em]">{project.description[lang]}</p>
+          {(project.showGithub || project.showLive) && (
+            <div className="mt-8 flex flex-wrap gap-3">
+              {project.showGithub && project.github && <Button label="GitHub" href={project.github} external />}
+              {project.showLive && project.liveUrl && <Button label={dict.work.live} href={project.liveUrl} external variant="outline" />}
             </div>
-          </div>
+          )}
         </section>
-
-        <ProjectGallery project={project} lang={lang} />
-
-        <section className="border-t border-line py-16 md:py-24">
-          <div className="container-x flex flex-wrap items-center justify-between gap-8">
-            <Button label={d.backToWork} href={localePath(lang, "/#work")} variant="ghost" />
-            {next && (
-              <Link href={localePath(lang, `/work/${next.slug}`)} className="group flex items-center gap-4 text-3xl font-medium tracking-tight md:text-5xl">
-                <span>
-                  <span className="label block">{d.nextProject}</span>
-                  {next.name}
-                </span>
-                <ArrowUpRight aria-hidden className="size-8 transition-transform duration-500 group-hover:rotate-45" />
-              </Link>
-            )}
+        <Girih className="h-[26vh] min-h-48" />
+        {project.flow && (
+          <section className="bg-surface py-16 md:py-28">
+            <div className="container-x">
+              <FlowScreens steps={project.flow[lang]} caption={dict.work.illustrative} />
+            </div>
+          </section>
+        )}
+        <section className="container-x py-16 md:py-28">
+          <dl>
+            {story?.map(([title, text]) => (
+              <div key={title} className="grid gap-3 border-t border-line py-9 md:grid-cols-12">
+                <dt className="h3 md:col-span-4">{title}</dt>
+                <dd className="max-w-[38em] md:col-span-8">{text[lang]}</dd>
+              </div>
+            ))}
+            <div className="grid gap-3 border-y border-line py-9 md:grid-cols-12">
+              <dt className="h3 md:col-span-4">{d.stack}</dt>
+              <dd className="md:col-span-8">
+                <ul className="flex flex-wrap gap-x-9 gap-y-4">
+                  {project.technologies.map((n) => <li key={n} className="flex items-center gap-3"><BrandIcon name={n} />{n}</li>)}
+                </ul>
+              </dd>
+            </div>
+          </dl>
+          {!!project.gallery?.length && (
+            <div className="mt-16 grid gap-6 md:grid-cols-2">
+              {project.gallery.map((g) => (
+                <Image key={g.src} src={g.src} alt={g.alt[lang]} width={1200} height={900} className="h-auto w-full rounded-2xl" />
+              ))}
+            </div>
+          )}
+          <div className="mt-14 flex flex-wrap gap-3">
+            <Button label={d.backToWork} href={localePath(lang, "/#work")} />
+            {next && <Button label={`${d.nextProject}: ${next.name}`} href={localePath(lang, `/work/${next.slug}`)} variant="outline" />}
           </div>
         </section>
       </main>
-      <Footer lang={lang} dict={dict} path={path} />
+      <Footer lang={lang} dict={dict} />
     </>
   );
 }
